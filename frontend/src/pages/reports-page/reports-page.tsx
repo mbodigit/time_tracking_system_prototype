@@ -55,7 +55,7 @@ const MEASURES: {
   { key: "workedMinutes", label: "Ledolgozott idő" },
   { key: "overtimeMinutes", label: "Túlóra" },
   { key: "shiftPremiumMinutes", label: "Műszakpótlék" },
-  { key: "sickMinutes", label: "Betegszabadság" },
+  { key: "sickMinutes", label: "Betegség" },
   { key: "vacationMinutes", label: "Fizetett szabadság" },
   { key: "absenceMinutes", label: "Jogcímmel fedett" },
   { key: "minusMinutes", label: "Mínusz óra" },
