@@ -168,7 +168,7 @@ export const DashboardPage = () => {
               hint={`A keret ${overview.leave.entitlementDays} nap`}
             />
             <Mutato
-              label="Betegszabadság"
+              label="Betegség"
               value={toDays(sickMinutes)}
               hint={formatMonth(period.year, period.month)}
             />
