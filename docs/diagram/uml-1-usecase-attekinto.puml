@@ -1,0 +1,54 @@
+@startuml uml-1-usecase-attekinto
+' Használati eset diagram - áttekintő változat a dolgozat törzsanyagához
+' A részletes változat: uml-1-usecase.puml
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Dolgozó" as D
+actor "Vezető" as V
+actor "HR-Bér" as H
+actor "Admin" as A
+actor "Rendszer" as R
+
+V --|> D
+H --|> D
+A --|> D
+
+rectangle "Munkaidő-nyilvántartó rendszer" {
+  usecase "Bejelentkezés és\njelszókezelés" as UC1
+  usecase "Saját munkaidő\nrögzítése" as UC2
+  usecase "Távolléti kérelem\nleadása" as UC3
+  usecase "Havi összesítő\nmegtekintése" as UC4
+  usecase "Csoport munkaidejének\nrögzítése" as UC5
+  usecase "Távolléti kérelmek\nelbírálása" as UC6
+  usecase "Riport és\nbérfeladás" as UC7
+  usecase "Törzsadatok és\nnaptár kezelése" as UC8
+  usecase "Szervezet, fiókok és\njogosultságok kezelése" as UC9
+  usecase "Munkaidő- és\npótlékszámítás" as UC10
+}
+
+D --> UC1
+D --> UC2
+D --> UC3
+D --> UC4
+
+V --> UC5
+V --> UC6
+V --> UC7
+
+H --> UC7
+H --> UC8
+
+A --> UC8
+A --> UC9
+
+R --> UC10
+
+UC2 ..> UC10 : <<include>>
+UC5 ..> UC10 : <<include>>
+UC7 ..> UC10 : <<include>>
+
+@enduml

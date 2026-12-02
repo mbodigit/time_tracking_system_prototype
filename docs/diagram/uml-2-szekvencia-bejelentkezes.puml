@@ -1,0 +1,99 @@
+@startuml uml-2-szekvencia-bejelentkezes
+' Bejelentkezési folyamat - a megvalósított állapot szerint
+' Érintett fájlok:
+'   frontend/src/pages/login-page/login-page.tsx
+'   backend/index.js
+'   backend/src/routes/authRoutes.js
+'   backend/src/controllers/authController.js
+'   backend/src/config/db.js
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Felhasználó" as U
+participant "login-page.tsx\nLoginPage" as FE
+participant "index.js\nExpress" as APP
+participant "authRoutes.js" as ROUTE
+participant "authController.js\nlogin()" as CTRL
+database "MySQL\nUsers, Employees,\nUserRoles, EmployeeStatus" as DB
+participant "bcryptjs" as BCRYPT
+participant "jsonwebtoken" as JWT
+
+U -> FE : felhasználónév és jelszó megadása
+U -> FE : Bejelentkezés gomb
+activate FE
+
+FE -> APP : POST /api/login\n{ username, password }
+activate APP
+APP -> ROUTE : app.use('/api', authRoutes)
+activate ROUTE
+ROUTE -> CTRL : router.post('/login')
+activate CTRL
+
+alt hiányzó felhasználónév vagy jelszó
+  CTRL --> FE : 400\n"Kérem adjon meg egy érvényes\nfelhasználónevet és jelszót!"
+else megadott adatok
+  CTRL -> DB : SELECT ... FROM Users u\nJOIN Employees e\nJOIN UserRoles r\nJOIN EmployeeStatus s\nWHERE u.user_username = ?
+  activate DB
+  DB --> CTRL : 0 vagy 1 sor
+  deactivate DB
+
+  alt nincs találat
+    CTRL --> FE : 401\n"Hibás felhasználónév vagy jelszó!"
+  else van találat
+    alt a fiók zárolt
+      CTRL --> FE : 423\n"A fiók zárolva van három sikertelen\nbejelentkezési kísérlet miatt."
+    else a fiók nem zárolt
+      CTRL -> BCRYPT : compare(password, user_password_hash)
+      activate BCRYPT
+      BCRYPT --> CTRL : true / false
+      deactivate BCRYPT
+
+      alt hibás jelszó
+        CTRL -> DB : UPDATE Users\nSET user_failed_attempts, user_locked_at
+        activate DB
+        DB --> CTRL : rendben
+        deactivate DB
+        alt harmadik hibás kísérlet
+          CTRL --> FE : 423\n"A fiók zárolva van három sikertelen\nbejelentkezési kísérlet miatt."
+        else van még próbálkozás
+          CTRL --> FE : 401\n"Hibás felhasználónév vagy jelszó!"
+        end
+      else helyes jelszó
+        alt employee_status_is_active = 0
+          CTRL --> FE : 403\n"A dolgozó státusza inaktív!\nForduljon a HR osztályhoz."
+        else user_status = 0
+          CTRL --> FE : 403\n"A felhasználó státusza inaktív!\nForduljon az IT osztályhoz."
+        else mindkét státusz aktív
+          CTRL -> DB : UPDATE Users\nSET user_failed_attempts = 0
+          CTRL -> CTRL : payload összeállítása\n(userId, username, role,\nemployeeId, fullName,\nmustChangePassword)
+          CTRL -> JWT : sign(payload, JWT_SECRET,\n{ expiresIn: '8h' })
+          activate JWT
+          JWT --> CTRL : token
+          deactivate JWT
+          CTRL --> FE : 200\n{ message, token, user }
+        end
+      end
+    end
+  end
+end
+deactivate CTRL
+deactivate ROUTE
+deactivate APP
+
+alt sikeres válasz
+  FE -> FE : localStorage.setItem('token')\nlocalStorage.setItem('user')
+  alt mustChangePassword = true
+    FE -> U : navigate('/change-password')
+  else dolgozói rekorddal rendelkező fiók
+    FE -> U : navigate('/dashboard')
+  else dolgozói rekord nélküli fiók
+    FE -> U : navigate('/admin-employees')
+  end
+else hibás válasz
+  FE -> U : hibaüzenet megjelenítése\n(kézi bezárásig látható visszajelző)
+end
+deactivate FE
+
+@enduml

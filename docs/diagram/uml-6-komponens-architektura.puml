@@ -1,0 +1,61 @@
+@startuml uml-6-komponens-architektura
+' A rendszer háromrétegű felépítése
+' Forrás: a megvalósított könyvtárszerkezet
+
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+node "Kliens munkaállomás" {
+  component "Böngésző" as BROWSER {
+    component "React alkalmazás\nTypeScript, Tailwind CSS, DaisyUI" as REACT
+    component "React Router\nvédett útvonalak" as ROUTER
+    database "localStorage\ntoken, felhasználói adatok" as STORE
+  }
+}
+
+node "Vállalati szerver" {
+  component "Node.js és Express" as SERVER {
+    component "routes\nvégpontok" as ROUTES
+    component "middlewares\nhitelesítés, jogosultság" as MW
+    component "controllers\nkérések kiszolgálása" as CTRL
+    component "services\nüzleti logika, pótlékszámítás" as SVC
+    component "config\nadatbázis-kapcsolat" as CFG
+  }
+
+  database "MySQL 9\nInnoDB, 26 tábla" as DB
+}
+
+REACT --> ROUTER
+REACT --> STORE
+REACT -right-> ROUTES : HTTP, JSON\nAuthorization: Bearer <token>
+
+ROUTES --> MW
+MW --> CTRL
+CTRL --> SVC
+CTRL --> CFG
+SVC --> CFG
+CFG --> DB : mysql2 kapcsolatkészlet\nparaméteres lekérdezések
+
+note as N_MW
+  A middlewares réteg minden védett
+  végpontnál ellenőrzi a hitelesítést és a
+  szerepkörhöz rendelt jogosultságot.
+  A saját dolgozói adatot érintő
+  végpontokon a dolgozói rekord meglétét
+  is vizsgálja. A dolgozónkénti
+  hozzáférést ezen felül a lekérdezések
+  szűrése biztosítja.
+end note
+
+note as N_DB
+  A jogosultságok és a szervezeti
+  relációk a MySQL adatbázisban vannak,
+  így a hozzáférés megváltoztatásához
+  nem kell kódot módosítani.
+end note
+
+STORE -[hidden]down-> N_MW
+N_MW -[hidden]down-> N_DB
+N_DB -[hidden]right-> DB
+
+@enduml

@@ -1,19 +1,3 @@
-# -*- coding: utf-8 -*-
-"""
-Ishikawa-diagram — miért nem tartható fenn az Excel alapú nyilvántartás
-=======================================================================
-
-A 2.2 pont hiányosságait rendezi ok-okozati szerkezetbe. A halfej a következmény,
-a gerincre csatlakozó bordák a kiváltó okok csoportjai.
-
-HASZNÁLAT
-    cd docs/diagram
-    python3 generate_ishikawa.py
-
-ELŐFELTÉTEL
-    pip3 install matplotlib
-"""
-
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -27,7 +11,7 @@ KOVETKEZMENY = ("Az Excel alapú\nmunkaidő-nyilvántartás\nnem tartható fenn"
 # (kategória, [okok])  — a sorrend adja az elhelyezést: 0,2,4 felül, 1,3,5 alul
 KATEGORIAK = [
     ("MÓDSZER", [
-        "Kézi havi összesítés,\n150 főre 2 fő × 1–1,5 hét",
+        "Kézi havi összesítés,\n150 főre 1 fő × 1 hét (40 óra)",
         "A4-re nyomtatott összesítő,\npapír alapú aláírás",
         "Az adatok kézi újrafelvitele\na bérszámfejtő programba",
         "Távolléti kérelem e-mailben,\nelkeveredhet",
