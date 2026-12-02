@@ -1,0 +1,129 @@
+@startuml uml-1-usecase
+' Munkaidő-nyilvántartó rendszer - használati eset diagram
+' Forrás: 4. fejezet, F-1.1 ... F-5.3 követelmények
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+
+actor "Dolgozó" as Dolgozo
+actor "Vezető" as Vezeto
+actor "HR-Bér" as HR
+actor "Admin" as Admin
+actor "Rendszer" as Rendszer
+
+' Örökölt jogosultságok: a magasabb szerepkör a Dolgozó funkcióit is megkapja
+Vezeto --|> Dolgozo
+HR --|> Dolgozo
+Admin --|> Dolgozo
+
+rectangle "Munkaidő-nyilvántartó rendszer" {
+
+  package "Hitelesítés" {
+    usecase "Bejelentkezés" as UC_LOGIN
+    usecase "Kötelező jelszócsere" as UC_PWD
+    usecase "Fiókzárolás és feloldás" as UC_F15
+  }
+
+  package "Munkaidő rögzítés" {
+    usecase "Egyéni munkaidő rögzítése" as UC_F22
+    usecase "Csoportos munkaidő rögzítése" as UC_F23
+    usecase "Időadat utólagos módosítása\n(3 napon belül)" as UC_F25
+    usecase "Nap rögzítésének törlése" as UC_F211
+    usecase "Aznapi beosztás felülírása" as UC_F210
+    usecase "Elrendelt munkavégzés jelölése" as UC_F28
+    usecase "Munkaidő-kategóriák számítása" as UC_F21
+    usecase "Bérpótlékok számítása" as UC_F212
+    usecase "Munkaközi szünet levonása" as UC_F24
+    usecase "12 órás napi korlát ellenőrzése" as UC_F27
+    usecase "Éjfélen átnyúló műszak\nelszámolása" as UC_F26
+    usecase "Kötetlen munkarend havi keretének\nszármaztatása" as UC_F29
+  }
+
+  package "Távollét- és kérelemkezelés" {
+    usecase "Távolléti kérelem beadása" as UC_F31A
+    usecase "Távolléti kérelem elbírálása" as UC_F31B
+    usecase "Sürgős kérelem megjelölése" as UC_F32
+    usecase "Betegség bejelentése\nés lezárása" as UC_F33
+    usecase "Szabadságkeret nyilvántartása" as UC_F34
+  }
+
+  package "Naptár és munkarendek" {
+    usecase "Központi naptár karbantartása" as UC_F41
+    usecase "Műszakrotáció beállítása" as UC_F42
+  }
+
+  package "Riport és bérfeladás" {
+    usecase "Összesítők megtekintése" as UC_F51
+    usecase "Bérfeladási CSV export" as UC_F52
+    usecase "Havi összesítő nyomtatása" as UC_F53
+  }
+
+  package "Adminisztráció" {
+    usecase "Felhasználói fiókok kezelése" as UC_F12
+    usecase "Szervezeti egységek kezelése" as UC_F13
+    usecase "Törzsadatok kezelése" as UC_F14
+    usecase "Jogosultsági mátrix szerkesztése" as UC_F11
+    usecase "Csoporttulajdonságok öröklése\na dolgozóra" as UC_F16
+  }
+}
+
+Dolgozo --> UC_LOGIN
+Dolgozo --> UC_PWD
+Dolgozo --> UC_F22
+Dolgozo --> UC_F211
+Dolgozo --> UC_F31A
+Dolgozo --> UC_F53
+
+Vezeto --> UC_F23
+Vezeto --> UC_F25
+Vezeto --> UC_F210
+Vezeto --> UC_F28
+Vezeto --> UC_F31B
+Vezeto --> UC_F51
+
+HR --> UC_F15
+HR --> UC_F25
+HR --> UC_F33
+HR --> UC_F41
+HR --> UC_F51
+HR --> UC_F52
+
+Admin --> UC_F11
+Admin --> UC_F12
+Admin --> UC_F13
+Admin --> UC_F14
+Admin --> UC_F42
+
+Rendszer --> UC_F21
+Rendszer --> UC_F212
+Rendszer --> UC_F24
+Rendszer --> UC_F26
+Rendszer --> UC_F27
+Rendszer --> UC_F29
+Rendszer --> UC_F32
+Rendszer --> UC_F34
+Rendszer --> UC_F16
+
+UC_F22 ..> UC_F24 : <<include>>
+UC_F22 ..> UC_F27 : <<include>>
+UC_F23 ..> UC_F24 : <<include>>
+UC_F23 ..> UC_F27 : <<include>>
+UC_F21 ..> UC_F212 : <<include>>
+UC_F31A ..> UC_F32 : <<include>>
+UC_F51 ..> UC_F21 : <<include>>
+UC_F52 ..> UC_F21 : <<include>>
+
+note bottom of UC_F25
+  Dolgozó szerepkörrel nem elérhető.
+  Kötelező írásbeli indoklás.
+end note
+
+note bottom of UC_F29
+  Napi munkaidőt nem rögzít.
+  Keret = szerződéses napi óraszám
+  × a GlobalCalendar munkanapjai
+end note
+
+@enduml

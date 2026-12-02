@@ -106,5 +106,6 @@ temp
 docs/*Szakdolgozat*.docx
 docs/jegyzet/
 docs/SZEÁMISZ*.docx
+docs/*Szakdolgozat*.pdf
 __pycache__/
 *.pyc

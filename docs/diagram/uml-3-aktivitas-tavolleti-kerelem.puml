@@ -1,0 +1,96 @@
+@startuml uml-3-aktivitas-tavolleti-kerelem
+' Távolléti kérelem beadása és elbírálása
+' Forrás: 4. fejezet, F-3.1, F-3.2, F-3.3 követelmények
+' Érintett tábla: Requests
+
+skinparam shadowing false
+skinparam activityDiamondBackgroundColor #FFFFFF
+
+|Dolgozó|
+start
+:Távolléti jogcím kiválasztása;
+note right
+  A felkínált jogcímek a dolgozó
+  munkarendje szerint szűrve
+  (AbsenceWorkSchedules)
+end note
+:Kezdő dátum megadása;
+:Záró dátum megadása\n(nyitott végű jogcímnél elhagyható);
+:Megjegyzés megadása\n(elhagyható);
+:Kérelem beküldése;
+
+|Rendszer|
+if (A kezdőnap a szerepkörhöz tartozó\nvisszamenőleges korláton belül van?) then (nem)
+  :Elutasítás visszamenőleges\nleadás miatt;
+  |Dolgozó|
+  :Hibaüzenet megjelenítése;
+  stop
+else (igen)
+endif
+
+|Rendszer|
+if (Ütközik a dolgozó másik\nélő kérelmével?) then (igen)
+  :Elutasítás ütközés miatt;
+  |Dolgozó|
+  :Hibaüzenet megjelenítése;
+  stop
+else (nem)
+endif
+
+|Rendszer|
+if (A jogcím jóváhagyást igényel?) then (nem)
+  :Kérelem mentése\nstátusz = Folyamatban;
+  :A leadó személye és az időpont\nrögzítése a döntés mezőibe;
+  :A távollét napjaira a szerződéses\nóraszám elszámolása;
+  note right
+    Amíg a lezárás meg nem történik,
+    a lekérdezések a mai napot tekintik
+    a távollét végének.
+  end note
+  |HR-Bér|
+  :Igazolás átvétele;
+  :Lezárás a tényleges\nutolsó nappal;
+  |Rendszer|
+  if (A megadott záró nap ütközik\na dolgozó másik kérelmével?) then (igen)
+    :Elutasítás ütközés miatt;
+    stop
+  else (nem)
+  endif
+  :Záró dátum frissítése,\nstátusz = Jóváhagyva,\na lezárás időpontjának rögzítése;
+  stop
+else (igen)
+  :Kérelem mentése\nstátusz = Függőben;
+  if (A távollét kezdetéig\nkevesebb mint 24 óra?) then (igen)
+    :A kérelem sürgősként\njelenik meg a listákban;
+  else (nem)
+  endif
+  :A kérelem megjelenik a vezető\nrendezendő tételei között;
+endif
+
+|Vezető|
+:Kérelem megnyitása\naz Elbírálás fülön;
+if (Döntés) then (jóváhagyás)
+  |Rendszer|
+  :Státusz = Jóváhagyva;
+  :Döntéshozó és időpont rögzítése;
+  :A távollét napjaira a szerződéses\nóraszám elszámolása;
+else (elutasítás)
+  |Vezető|
+  :Indoklás megadása\n(kötelező);
+  |Rendszer|
+  :Státusz = Elutasítva;
+  :Döntéshozó és időpont rögzítése;
+endif
+
+|Dolgozó|
+:A döntés megjelenik\na saját listájában;
+
+note right
+  A távollét kezdőnapjának elteltével
+  a kérelmet a vezető már nem bírálhatja el,
+  a rendezés a HR feladata.
+end note
+
+stop
+
+@enduml

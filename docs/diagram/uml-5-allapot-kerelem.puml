@@ -1,0 +1,55 @@
+@startuml uml-5-allapot-kerelem
+' A távolléti kérelem állapotai
+' Forrás: Requests.request_status ENUM, requestController.js
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3A4D
+}
+
+[*] --> Függőben : leadás jóváhagyást igénylő\njogcímmel
+[*] --> Folyamatban : leadás jóváhagyást nem\nigénylő jogcímmel (Betegség)
+
+Függőben --> Jóváhagyva : a vezető jóváhagyja
+Függőben --> Elutasítva : a vezető elutasítja\n(indoklás kötelező)
+Függőben --> Visszavonva : a dolgozó visszavonja
+
+Folyamatban --> Jóváhagyva : lezárás az igazolás szerinti\nzáró nappal
+Folyamatban --> Visszavonva : a dolgozó visszavonja
+
+Jóváhagyva --> [*]
+Elutasítva --> [*]
+Visszavonva --> [*]
+
+note right of Függőben
+  **Elbírálatlanul lejárt**
+
+  Nem tárolt állapot. A rendszer akkor
+  jeleníti meg így a kérelmet, ha a
+  státusza Függőben, és a
+  request_start_date már elmúlt.
+
+  Ettől a ponttól a kérelmet a vezető
+  már nem bírálhatja el, a rendezés
+  a HR feladata.
+end note
+
+note right of Folyamatban
+  A nyitott végű távollét záró napja
+  a leadáskor még nem ismert, ezért
+  a lekérdezések a mai napot tekintik
+  a távollét végének, amíg a lezárás
+  meg nem történik.
+end note
+
+note bottom
+  A tárolt állapotokat a Requests tábla
+  request_status oszlopa tartalmazza:
+  Függőben, Folyamatban, Jóváhagyva,
+  Elutasítva, Visszavonva.
+  Elbírálni csak függőben lévő kérelmet lehet,
+  visszavonni a függőben lévőt és a folyamatban lévőt.
+end note
+
+@enduml
