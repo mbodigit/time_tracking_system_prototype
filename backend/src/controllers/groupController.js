@@ -169,19 +169,19 @@ const NODE_LABEL = {
 };
 
 const AREA_CHAIN_MANAGER = `
-    WITH RECURSIVE lanc AS (
-        SELECT area_id, area_parent_id, area_manager_id, 0 AS szint
+    WITH RECURSIVE chain AS (
+        SELECT area_id, area_parent_id, area_manager_id, 0 AS depth
         FROM Areas
         WHERE area_id = ?
         UNION ALL
-        SELECT a.area_id, a.area_parent_id, a.area_manager_id, l.szint + 1
+        SELECT a.area_id, a.area_parent_id, a.area_manager_id, c.depth + 1
         FROM Areas a
-        JOIN lanc l ON a.area_id = l.area_parent_id
+        JOIN chain c ON a.area_id = c.area_parent_id
     )
     SELECT area_manager_id AS manager_id
-    FROM lanc
+    FROM chain
     WHERE area_manager_id IS NOT NULL
-    ORDER BY szint
+    ORDER BY depth
     LIMIT 1
 `;
 

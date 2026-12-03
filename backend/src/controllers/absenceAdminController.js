@@ -240,13 +240,13 @@ const remove = async (req, res) => {
 
     try {
         const [requests] = await pool.execute(
-            `SELECT COUNT(*) AS db FROM Requests WHERE request_absence_id = ?`,
+            `SELECT COUNT(*) AS request_count FROM Requests WHERE request_absence_id = ?`,
             [absenceId]
         );
 
-        if (requests[0].db > 0) {
+        if (requests[0].request_count > 0) {
             return res.status(409).json({
-                message: `A jogcím nem törölhető, mert ${requests[0].db} kérelem `
+                message: `A jogcím nem törölhető, mert ${requests[0].request_count} kérelem `
                     + 'hivatkozik rá. Ilyenkor az Inaktív állapot a helyes '
                     + 'megoldás: a jogcím eltűnik a választható listákból, de a '
                     + 'korábbi kérelmek értelmezhetők maradnak.'

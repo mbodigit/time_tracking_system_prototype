@@ -6,9 +6,9 @@ const listPermissionTree = async () => {
     const [rows] = await pool.execute(
         `SELECT p.permission_id, p.permission_key, p.permission_name,
                 p.permission_parent_id, p.permission_is_group, p.permission_sort,
-                szulo.permission_key AS parent_key
+                parent.permission_key AS parent_key
          FROM Permissions p
-         LEFT JOIN Permissions szulo ON szulo.permission_id = p.permission_parent_id
+         LEFT JOIN Permissions parent ON parent.permission_id = p.permission_parent_id
          ORDER BY p.permission_sort`
     );
 
