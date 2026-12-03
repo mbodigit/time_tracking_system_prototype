@@ -1,6 +1,6 @@
 import { getCurrentUser } from "./auth";
 
-export const PAGE_PERMISSION: Record<string, string> = {
+const PAGE_PERMISSION: Record<string, string> = {
   "/dashboard": "dashboard",
   "/time-log": "time_log",
   "/requests": "requests",

@@ -2,9 +2,7 @@ const pool = require('../config/db');
 const { ACTIVE_SQL, isCovering } = require('./requestStatus');
 const { loadRotationSlots, resolveRotation } = require('./shiftRotation');
 const { calculateAllowances } = require('./allowanceCalculator');
-const {
-    DAY_TYPE_MAP, addDays, parseDateTime, minutesBetween, overlapMinutes, isWorkingDay
-} = require('../utils/dateHelpers');
+const { DAY_TYPE_MAP, addDays, parseDateTime, minutesBetween, overlapMinutes, isWorkingDay} = require('../utils/dateHelpers');
 const { buildLeaveBalance } = require('./leaveBalance');
 const { nameColumns, fullName } = require('../utils/employeeName');
 
@@ -391,7 +389,6 @@ const buildMonthlyReport = async (employeeId, yearNumber, monthNumber) => {
             e.employee_code, ${nameColumns('e')},
             e.employee_user_group_id,
             e.employee_break_start, e.employee_break_end,
-            e.employee_annual_leave_days,
             e.employee_core_hour_id AS own_core_hour_id,
             g.user_group_rotation_position, g.user_group_rotation_start,
             c.core_hour_start, c.core_hour_end,
@@ -461,7 +458,7 @@ const buildMonthlyReport = async (employeeId, yearNumber, monthNumber) => {
             wtt_id, wtt_working_date, wtt_working_start, wtt_working_end,
             wtt_schedule_start, wtt_schedule_end,
             wtt_brk_start, wtt_brk_end,
-            wtt_absence_id, wtt_is_ordered, wtt_note,
+            wtt_absence_id, wtt_is_ordered,
             wtt_created_at, wtt_updated_at
          FROM WorkingTimeTracking
          WHERE wtt_employee_id = ?

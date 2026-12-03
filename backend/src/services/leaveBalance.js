@@ -71,4 +71,4 @@ const buildLeaveBalance = async (employeeId, yearNumber) => {
     };
 };
 
-module.exports = { ANNUAL_LEAVE_ABSENCE, buildLeaveBalance };
+module.exports = { buildLeaveBalance };
