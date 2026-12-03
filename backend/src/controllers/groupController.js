@@ -159,8 +159,13 @@ const options = async (req, res) => {
 const NODE_MANAGER_QUERY = {
     shift: 'SELECT shift_manager_id AS manager_id FROM Shifts WHERE shift_id = ?',
     department:
-        'SELECT department_manager_id AS manager_id FROM Departments WHERE department_id = ?',
-    area: 'SELECT area_manager_id AS manager_id FROM Areas WHERE area_id = ?'
+        'SELECT department_manager_id AS manager_id FROM Departments WHERE department_id = ?'
+};
+
+const NODE_LABEL = {
+    shift: 'műszak',
+    department: 'részleg',
+    area: 'terület'
 };
 
 const AREA_CHAIN_MANAGER = `
@@ -212,12 +217,6 @@ const resolveManagerId = async (body) => {
     const [chain] = await pool.execute(AREA_CHAIN_MANAGER, [areaId]);
 
     return { managerId: chain.length > 0 ? chain[0].manager_id : null };
-};
-
-const NODE_LABEL = {
-    shift: 'műszak',
-    department: 'részleg',
-    area: 'terület'
 };
 
 const findGroupOnNode = async (body, groupId) => {
