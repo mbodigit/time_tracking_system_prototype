@@ -266,12 +266,6 @@ const close = async (req, res) => {
         });
     }
 
-    if (req.user.role !== 'HR-Bér' && req.user.role !== 'Admin') {
-        return res.status(403).json({
-            message: 'A nyitott végű távollét lezárása a HR feladata.'
-        });
-    }
-
     try {
         const [existing] = await pool.execute(
             `SELECT r.request_id, r.request_employee_id, r.request_start_date,
