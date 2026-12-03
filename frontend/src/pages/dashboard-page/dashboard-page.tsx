@@ -68,7 +68,7 @@ export const DashboardPage = () => {
 
   const toDays = (minutes: number): string =>
     dailyMinutes > 0
-      ? `${Math.round((minutes / dailyMinutes) * 10) / 10} day`
+      ? `${Math.round((minutes / dailyMinutes) * 10) / 10} nap`
       : "-";
 
   const sickMinutes = overview?.current.absences?.[SICK_ABSENCE]?.minutes ?? 0;
@@ -83,7 +83,7 @@ export const DashboardPage = () => {
     totoItems.push({
       key: "missing",
       to: "/time-log",
-      label: `${missingDays.length} day munkaidő-rögzítése hiányzik`,
+      label: `${missingDays.length} nap munkaidő-rögzítése hiányzik`,
       days: [...missingDays].sort().reverse(),
     });
   }
@@ -101,7 +101,7 @@ export const DashboardPage = () => {
       key: "own-expired",
       to: "/requests",
       label: `${ownRequests.expired} kérelmed elbírálatlanul lejárt`,
-      detail: "A kezdőday elmúlt, a HR tudja rendezni.",
+      detail: "A kezdőnap elmúlt, a HR tudja rendezni.",
       urgent: true,
     });
   }
@@ -119,7 +119,7 @@ export const DashboardPage = () => {
       key: "approval-expired",
       to: "/requests",
       label: `${approval.expired} kérelem elbírálatlanul lejárt`,
-      detail: "A távollét kezdődayja már elmúlt.",
+      detail: "A távollét kezdőnapja már elmúlt.",
       urgent: true,
     });
   }
@@ -167,8 +167,8 @@ export const DashboardPage = () => {
             />
             <Metric
               label="Fennmaradó szabadság"
-              value={`${overview.leave.remainingDays} day`}
-              hint={`A keret ${overview.leave.entitlementDays} day`}
+              value={`${overview.leave.remainingDays} nap`}
+              hint={`A keret ${overview.leave.entitlementDays} nap`}
             />
             <Metric
               label="Betegség"
@@ -183,7 +183,7 @@ export const DashboardPage = () => {
             </h2>
 
             {totoItems.length === 0 ? (
-              <EmptyState message="Nincs rendezendő tétel ebben a hódayban." />
+              <EmptyState message="Nincs rendezendő tétel ebben a hónapban." />
             ) : (
               <ul className="divide-y divide-base-300 rounded border border-base-300">
                 {totoItems.map((item) => (
