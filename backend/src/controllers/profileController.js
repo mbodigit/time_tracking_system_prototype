@@ -40,6 +40,10 @@ const changePassword = async (req, res) => {
             `, [req.user.userId]
         );
 
+        if (rows.length === 0) {
+            return res.status(404).json({message: 'A felhasználói fiók nem található.'});
+        }
+
         const isCurrentPasswordValid = await bcrypt.compare(currentPassword, rows[0].user_password_hash);
         if (!isCurrentPasswordValid){
             return res.status(401).json({message: "A jelenlegi jelszó helytelen."});
