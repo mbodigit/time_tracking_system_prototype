@@ -674,14 +674,14 @@ const updateUser = async (req, res) => {
 
             if (users[0].user_role_name === ADMIN_ROLE) {
                 const [admins] = await pool.execute(
-                    `SELECT COUNT(*) AS aktiv_admin
-                     FROM Users u
-                     JOIN UserRoles r ON r.user_role_id = u.user_role_id
-                     WHERE r.user_role_name = ? AND u.user_status = 1`,
+                `SELECT COUNT(*) AS active_admins
+                 FROM Users u
+                 JOIN UserRoles r ON r.user_role_id = u.user_role_id
+                 WHERE r.user_role_name = ? AND u.user_status = 1`,
                     [ADMIN_ROLE]
                 );
 
-                if (admins[0].aktiv_admin <= 1) {
+                if (admins[0].active_admins <= 1) {
                     return res.status(409).json({
                         message: 'Az utolsó aktív Admin fiók nem tiltható le, '
                             + 'mert utána a fiókok kezelése lehetetlenné válna.'
@@ -778,14 +778,14 @@ const removeUser = async (req, res) => {
 
         if (users[0].user_role_name === ADMIN_ROLE) {
             const [admins] = await pool.execute(
-                `SELECT COUNT(*) AS aktiv_admin
+                `SELECT COUNT(*) AS active_admins
                  FROM Users u
                  JOIN UserRoles r ON r.user_role_id = u.user_role_id
                  WHERE r.user_role_name = ? AND u.user_status = 1`,
                 [ADMIN_ROLE]
             );
 
-            if (admins[0].aktiv_admin <= 1) {
+            if (admins[0].active_admins <= 1) {
                 return res.status(409).json({
                     message: 'Az utolsó aktív Admin fiók nem törölhető.'
                 });
@@ -795,43 +795,43 @@ const removeUser = async (req, res) => {
         const [blockers] = await pool.execute(
             `SELECT
                 (SELECT COUNT(*) FROM UserGroups
-                  WHERE user_group_manager_id = ?)  AS csoport,
+                  WHERE user_group_manager_id = ?)  AS group_count,
                 (SELECT COUNT(*) FROM Areas
-                  WHERE area_manager_id = ?)        AS terulet,
+                  WHERE area_manager_id = ?)        AS area_count,
                 (SELECT COUNT(*) FROM Departments
-                  WHERE department_manager_id = ?)  AS reszleg,
+                  WHERE department_manager_id = ?)  AS department_count,
                 (SELECT COUNT(*) FROM Shifts
-                  WHERE shift_manager_id = ?)       AS muszak,
+                  WHERE shift_manager_id = ?)       AS shift_count,
                 (SELECT COUNT(*) FROM Requests
-                  WHERE request_decision_by = ?)    AS dontes,
+                  WHERE request_decision_by = ?)    AS decision_count,
                 (SELECT COUNT(*) FROM WorkingTimeTracking
-                  WHERE wtt_ordered_by = ?)         AS elrendeles`,
+                  WHERE wtt_ordered_by = ?)         AS order_count`,
             [userId, userId, userId, userId, userId, userId]
         );
 
         const reasons = [];
 
-        if (blockers[0].csoport > 0) {
+        if (blockers[0].group_count > 0) {
             reasons.push('csoportot vezet');
         }
 
-        if (blockers[0].terulet > 0) {
+        if (blockers[0].area_count > 0) {
             reasons.push('területet vezet');
         }
 
-        if (blockers[0].reszleg > 0) {
+        if (blockers[0].department_count > 0) {
             reasons.push('részleget vezet');
         }
 
-        if (blockers[0].muszak > 0) {
+        if (blockers[0].shift_count > 0) {
             reasons.push('műszakot vezet');
         }
 
-        if (blockers[0].dontes > 0) {
+        if (blockers[0].decision_count > 0) {
             reasons.push('kérelmeket bírált el');
         }
 
-        if (blockers[0].elrendeles > 0) {
+        if (blockers[0].order_count > 0) {
             reasons.push('munkavégzést rendelt el');
         }
 

@@ -228,7 +228,7 @@ const checkManager = async (managerId, entity, unitId) => {
     }
 
     const [assigned] = await pool.execute(
-        `SELECT 'area' AS szint, area_name AS nev, area_id AS egyseg_id
+        `SELECT 'area' AS level, area_name AS name, area_id AS unit_id
          FROM Areas WHERE area_manager_id = ?
          UNION ALL
          SELECT 'department', department_name, department_id
@@ -239,12 +239,12 @@ const checkManager = async (managerId, entity, unitId) => {
         [managerId, managerId, managerId]
     );
 
-    const masik = assigned.find((row) => (
-        row.szint !== entity.levelKey || row.egyseg_id !== unitId
+    const other = assigned.find((row) => (
+        row.level !== entity.levelKey || row.unit_id !== unitId
     ));
 
-    if (masik) {
-        return `Ez a vezető már a(z) "${masik.nev}" szervezeti egységet `
+    if (other) {
+        return `Ez a vezető már a(z) "${other.name}" szervezeti egységet `
             + 'vezeti. Egy vezető egyetlen szervezeti egységet vezethet.';
     }
 
