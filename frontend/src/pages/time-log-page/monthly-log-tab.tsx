@@ -67,7 +67,10 @@ export const MonthlyLogTab = () => {
       setLog(data);
     } catch (error) {
       setLog(null);
-      showToast(error instanceof ApiError ? error.message : "Ismeretlen hiba történt.", "error");
+      showToast(
+        error instanceof ApiError ? error.message : "Ismeretlen hiba történt.",
+        "error",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -119,19 +122,22 @@ export const MonthlyLogTab = () => {
             </button>
           </div>
 
-          <ActionButton className="w-full"
+          <ActionButton
+            className="w-full"
             onClick={() => setIsRequestOpen(true)}
           >
             Kérelem leadása
           </ActionButton>
 
-          <PlainButton className="w-full"
+          <PlainButton
+            className="w-full"
             onClick={() => setPeriod(getCurrentMonth())}
           >
             Aktuális hónap
           </PlainButton>
 
-          <PlainButton className="w-full"
+          <PlainButton
+            className="w-full"
             onClick={() => setIsPrintOpen(true)}
             disabled={!log}
           >
@@ -188,7 +194,9 @@ export const MonthlyLogTab = () => {
               <ProfileItem
                 label="Napi munkaidő"
                 value={
-                  profile.workingHourNum ? `${profile.workingHourNum} óra` : null
+                  profile.workingHourNum
+                    ? `${profile.workingHourNum} óra`
+                    : null
                 }
               />
               <ProfileItem
@@ -250,11 +258,11 @@ export const MonthlyLogTab = () => {
                 <th>Egyenleg</th>
                 <th>Jogcím</th>
                 <th>Elszámolt</th>
-                {allowanceTypes.map((tipus) => (
-                  <th key={tipus.code}>
-                    {tipus.name}
+                {allowanceTypes.map((allowanceType) => (
+                  <th key={allowanceType.code}>
+                    {allowanceType.name}
                     <div className="font-normal opacity-80">
-                      {tipus.percent}%
+                      {allowanceType.percent}%
                     </div>
                   </th>
                 ))}
@@ -265,9 +273,7 @@ export const MonthlyLogTab = () => {
                 <tr key={day.date} className={getRowClass(day)}>
                   <td>
                     {!isFlexible && (
-                      <PlainButton size="xs"
-                        onClick={() => setEditedDay(day)}
-                      >
+                      <PlainButton size="xs" onClick={() => setEditedDay(day)}>
                         {day.id ? "Módosítás" : "Rögzítés"}
                       </PlainButton>
                     )}
@@ -351,9 +357,9 @@ export const MonthlyLogTab = () => {
                         ? "0:00"
                         : "-"}
                   </td>
-                  {allowanceTypes.map((tipus) => (
-                    <td key={tipus.code}>
-                      {formatMinutes(day.allowances[tipus.code] ?? 0)}
+                  {allowanceTypes.map((allowanceType) => (
+                    <td key={allowanceType.code}>
+                      {formatMinutes(day.allowances[allowanceType.code] ?? 0)}
                     </td>
                   ))}
                 </tr>

@@ -14,7 +14,7 @@ import { showToast } from "../../utils/toast";
 
 const SICK_ABSENCE = "Betegség";
 
-interface Teendo {
+interface TodoItem {
   key: string;
   to: string;
   label: string;
@@ -23,7 +23,7 @@ interface Teendo {
   urgent?: boolean;
 }
 
-const Mutato = ({
+const Metric = ({
   label,
   value,
   hint,
@@ -51,7 +51,10 @@ export const DashboardPage = () => {
       setOverview(data);
     } catch (error) {
       setOverview(null);
-      showToast(error instanceof ApiError ? error.message : "Ismeretlen hiba történt.", "error");
+      showToast(
+        error instanceof ApiError ? error.message : "Ismeretlen hiba történt.",
+        "error",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -65,7 +68,7 @@ export const DashboardPage = () => {
 
   const toDays = (minutes: number): string =>
     dailyMinutes > 0
-      ? `${Math.round((minutes / dailyMinutes) * 10) / 10} nap`
+      ? `${Math.round((minutes / dailyMinutes) * 10) / 10} day`
       : "-";
 
   const sickMinutes = overview?.current.absences?.[SICK_ABSENCE]?.minutes ?? 0;
@@ -74,19 +77,19 @@ export const DashboardPage = () => {
   const ownRequests = overview?.openItems.ownRequests;
   const approval = overview?.approval;
 
-  const teendok: Teendo[] = [];
+  const totoItems: TodoItem[] = [];
 
   if (missingDays.length > 0) {
-    teendok.push({
+    totoItems.push({
       key: "missing",
       to: "/time-log",
-      label: `${missingDays.length} nap munkaidő-rögzítése hiányzik`,
+      label: `${missingDays.length} day munkaidő-rögzítése hiányzik`,
       days: [...missingDays].sort().reverse(),
     });
   }
 
   if (ownRequests && ownRequests.pending > 0) {
-    teendok.push({
+    totoItems.push({
       key: "own-pending",
       to: "/requests",
       label: `${ownRequests.pending} kérelmed elbírálásra vár`,
@@ -94,17 +97,17 @@ export const DashboardPage = () => {
   }
 
   if (ownRequests && ownRequests.expired > 0) {
-    teendok.push({
+    totoItems.push({
       key: "own-expired",
       to: "/requests",
       label: `${ownRequests.expired} kérelmed elbírálatlanul lejárt`,
-      detail: "A kezdőnap elmúlt, a HR tudja rendezni.",
+      detail: "A kezdőday elmúlt, a HR tudja rendezni.",
       urgent: true,
     });
   }
 
   if (approval && approval.pending > 0) {
-    teendok.push({
+    totoItems.push({
       key: "approval-pending",
       to: "/requests",
       label: `${approval.pending} kérelem vár a döntésedre`,
@@ -112,11 +115,11 @@ export const DashboardPage = () => {
   }
 
   if (approval && approval.expired > 0) {
-    teendok.push({
+    totoItems.push({
       key: "approval-expired",
       to: "/requests",
       label: `${approval.expired} kérelem elbírálatlanul lejárt`,
-      detail: "A távollét kezdőnapja már elmúlt.",
+      detail: "A távollét kezdődayja már elmúlt.",
       urgent: true,
     });
   }
@@ -157,17 +160,17 @@ export const DashboardPage = () => {
       {overview && (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Mutato
+            <Metric
               label="Havi egyenleg"
               value={formatSignedMinutes(overview.current.balanceMinutes)}
               hint={formatMonth(period.year, period.month)}
             />
-            <Mutato
+            <Metric
               label="Fennmaradó szabadság"
-              value={`${overview.leave.remainingDays} nap`}
-              hint={`A keret ${overview.leave.entitlementDays} nap`}
+              value={`${overview.leave.remainingDays} day`}
+              hint={`A keret ${overview.leave.entitlementDays} day`}
             />
-            <Mutato
+            <Metric
               label="Betegség"
               value={toDays(sickMinutes)}
               hint={formatMonth(period.year, period.month)}
@@ -179,11 +182,11 @@ export const DashboardPage = () => {
               Rendezendő tételek
             </h2>
 
-            {teendok.length === 0 ? (
-              <EmptyState message="Nincs rendezendő tétel ebben a hónapban." />
+            {totoItems.length === 0 ? (
+              <EmptyState message="Nincs rendezendő tétel ebben a hódayban." />
             ) : (
               <ul className="divide-y divide-base-300 rounded border border-base-300">
-                {teendok.map((item) => (
+                {totoItems.map((item) => (
                   <li key={item.key}>
                     <Link
                       to={item.to}
@@ -192,7 +195,9 @@ export const DashboardPage = () => {
                       <span>
                         <span
                           className={
-                            item.urgent ? "font-medium text-error" : "font-medium"
+                            item.urgent
+                              ? "font-medium text-error"
+                              : "font-medium"
                           }
                         >
                           {item.label}
@@ -204,9 +209,9 @@ export const DashboardPage = () => {
                         )}
                         {item.days && (
                           <span className="mt-1 block text-xs opacity-60">
-                            {item.days.map((nap) => (
-                              <span key={nap} className="block">
-                                {nap} ({getWeekdayFullName(nap)})
+                            {item.days.map((day) => (
+                              <span key={day} className="block">
+                                {day} ({getWeekdayFullName(day)})
                               </span>
                             ))}
                           </span>
