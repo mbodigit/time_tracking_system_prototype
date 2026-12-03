@@ -110,4 +110,4 @@ const calculateAllowances = (input) => {
     };
 };
 
-module.exports = { calculateAllowances, getAllowanceKey };
+module.exports = { calculateAllowances };

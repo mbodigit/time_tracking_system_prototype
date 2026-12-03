@@ -15,7 +15,6 @@ interface DataTableOptions<T> {
 interface DataTableState<T> {
   rows: T[];
   allRows: T[];
-  total: number;
   filtered: number;
   search: string;
   setSearch: (value: string) => void;
@@ -106,7 +105,6 @@ export const useDataTable = <T,>({
   return {
     rows: visibleRows,
     allRows: sortedRows,
-    total: rows.length,
     filtered,
     search,
     setSearch: changeSearch,

@@ -1,6 +1,6 @@
 import { apiGet, apiPatch } from "./client";
 
-export interface PermissionRole {
+interface PermissionRole {
   id: number;
   name: string;
   isAdmin: boolean;

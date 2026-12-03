@@ -356,4 +356,4 @@ const remove = async (req, res) => {
     }
 };
 
-module.exports = { ENTITIES, resolveEntity, list, create, update, remove };
+module.exports = { resolveEntity, list, create, update, remove };
