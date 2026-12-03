@@ -15,7 +15,6 @@ export interface AbsenceRequest {
   absenceId: number;
   absenceName: string;
   isPaid: boolean;
-  category: string;
   startDate: string;
   endDate: string;
   message: string | null;
