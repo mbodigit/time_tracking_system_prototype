@@ -27,7 +27,7 @@ router.patch('/requests/:id',
 router.patch('/requests/:id/close',
     authenticateToken,
     requireEmployee,
-    authorizePermission('requests.approval'),
+    authorizePermission('employees.list'),
     requestController.close
 );
 
