@@ -89,7 +89,7 @@ const create = async (req, res) => {
         return res.status(400).json({message: 'A munkanap, a munkavégzés kezdete és vége kötelező.'});
     }
 
-    const targetEmployeeId = employeeId || req.user.employeeId;
+    const targetEmployeeId = Number(employeeId) || req.user.employeeId;
     const isSelf = targetEmployeeId === req.user.employeeId;
 
     const start = new Date(workStart);
