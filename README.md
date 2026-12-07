@@ -2,7 +2,7 @@
 
 Webalapú munkaidő-nyilvántartó rendszer prototípusa, amely a munkaidő
 rögzítésétől a bérfeladási állomány előállításáig lefedi a folyamatot.
-Széchenyi István Egyetem, mérnökinformatikus BSc szakdolgozat, 2027.
+Széchenyi István Egyetem, mérnökinformatikus BSc szakdolgozat, 2026.
 
 ## Felépítés
 
